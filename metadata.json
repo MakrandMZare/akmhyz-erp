@@ -1,0 +1,11 @@
+{
+  "name": "Remix JanBazar ERP",
+  "description": "Enterprise 6-tier distribution, multi-service billing, real-time inventory analytics, and cloud deployment platform for JanBazar ERP.",
+  "requestFramePermissions": [
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

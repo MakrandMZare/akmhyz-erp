@@ -1,0 +1,452 @@
+{
+  "entities": {
+    "UserWorkspace": {
+      "title": "UserWorkspace",
+      "description": "Authenticated ERP user workspace preferences and game leaderboard stats stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in ERP Workspace, AI Studio, and Game HUD",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "preferredRegion": {
+          "type": "string",
+          "description": "Selected ERP distribution zone",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "defaultTab": {
+          "type": "string",
+          "description": "Preferred landing module when opening JanBazar ERP",
+          "enum": ["overview", "services", "inventory", "billing", "rbac", "logistics", "gmail", "ai", "audit", "deploy"]
+        },
+        "bestGameScore": {
+          "type": "number",
+          "description": "Highest score achieved in JanBazar Dispatch Rush"
+        },
+        "gamesPlayed": {
+          "type": "number",
+          "description": "Total completed runs of JanBazar Dispatch Rush"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["uid", "displayName", "preferredRegion", "bestGameScore", "gamesPlayed", "updatedAt"]
+    },
+    "AiWorkspaceEntry": {
+      "title": "AiWorkspaceEntry",
+      "description": "Saved Gemini AI generation, grounding brief, or transcription history entry owned by a user.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "toolType": {
+          "type": "string",
+          "description": "AI capability identifier",
+          "enum": ["image", "search", "maps", "transcribe", "voice", "video", "music"]
+        },
+        "title": {
+          "type": "string",
+          "description": "Short entry headline",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "prompt": {
+          "type": "string",
+          "description": "Prompt or query text",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "resultSummary": {
+          "type": "string",
+          "description": "Generated text, transcript, or asset summary (no multi-megabyte media blobs)",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "groundingUrls": {
+          "type": "array",
+          "description": "Up to 10 verified grounding citation URLs"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": ["ownerUid", "toolType", "title", "prompt", "resultSummary", "groundingUrls", "createdAt", "updatedAt"]
+    },
+    "DepartmentBudgetThreshold": {
+      "title": "DepartmentBudgetThreshold",
+      "description": "Configurable monthly service expense budget threshold per department owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "department": {
+          "type": "string",
+          "description": "ERP department / service category group name",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "thresholdInr": {
+          "type": "number",
+          "description": "Maximum allowed monthly service expense threshold in INR"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["ownerUid", "department", "thresholdInr", "updatedAt"]
+    },
+    "WorkspaceNote": {
+      "title": "WorkspaceNote",
+      "description": "User-owned operational follow-up note or action item linked to an ERP module.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "module": {
+          "type": "string",
+          "description": "Linked JanBazar ERP module",
+          "enum": ["overview", "services", "inventory", "billing", "rbac", "logistics", "gmail", "ai", "audit"]
+        },
+        "title": {
+          "type": "string",
+          "description": "Concise operational note headline",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "content": {
+          "type": "string",
+          "description": "Action details or operational follow-up instructions",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "priority": {
+          "type": "string",
+          "description": "Operational priority level",
+          "enum": ["normal", "high", "urgent"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Note lifecycle state (completed is terminal for non-admin updates)",
+          "enum": ["open", "completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": ["ownerUid", "module", "title", "content", "priority", "status", "createdAt", "updatedAt"]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "User-owned warehouse inventory SKU record stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recordId": { "type": "number", "description": "Stable numeric display identifier" },
+        "sku": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "warehouse": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "fulfillmentChannel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "stockQty": { "type": "number" },
+        "reorderThreshold": { "type": "number" },
+        "unitPriceInr": { "type": "number" },
+        "tierPriceInr": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUid",
+        "recordId",
+        "sku",
+        "name",
+        "category",
+        "warehouse",
+        "fulfillmentChannel",
+        "stockQty",
+        "reorderThreshold",
+        "unitPriceInr",
+        "tierPriceInr",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "User-owned GST invoice and dealer commission split record.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recordId": { "type": "number" },
+        "invoiceNumber": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "userId": { "type": "number" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "dealerTier": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "serviceType": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "fulfillmentChannel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "subtotalInr": { "type": "number" },
+        "taxAmountInr": { "type": "number" },
+        "commissionInr": { "type": "number" },
+        "totalAmountInr": { "type": "number" },
+        "status": { "type": "string", "enum": ["Paid", "Pending", "Overdue"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUid",
+        "recordId",
+        "invoiceNumber",
+        "userId",
+        "customerName",
+        "dealerTier",
+        "serviceType",
+        "fulfillmentChannel",
+        "subtotalInr",
+        "taxAmountInr",
+        "commissionInr",
+        "totalAmountInr",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PayoutTransaction": {
+      "title": "PayoutTransaction",
+      "description": "User-owned wallet settlement and commission payout entry.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recordId": { "type": "number" },
+        "userId": { "type": "number" },
+        "recipientName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "roleTier": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "region": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "txType": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "amountInr": { "type": "number" },
+        "status": { "type": "string", "enum": ["Settled", "Queued", "Pending"] },
+        "referenceCode": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUid",
+        "recordId",
+        "userId",
+        "recipientName",
+        "roleTier",
+        "region",
+        "txType",
+        "amountInr",
+        "status",
+        "referenceCode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable ERP audit trail record owned by the authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recordId": { "type": "number" },
+        "actorEmail": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actionType": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "entityType": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "entityRef": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUid",
+        "recordId",
+        "actorEmail",
+        "actorUid",
+        "actionType",
+        "entityType",
+        "entityRef",
+        "summary",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PackingSlipDispatch": {
+      "title": "PackingSlipDispatch",
+      "description": "Immutable thermal packing slip dispatch log entry.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recordId": { "type": "number" },
+        "slipCode": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "invoiceId": { "type": "number" },
+        "invoiceNumber": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "paperFormat": { "type": "string", "enum": ["4x6", "80mm"] },
+        "blindSlip": { "type": "boolean" },
+        "totalUnits": { "type": "number" },
+        "printedByEmail": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUid",
+        "recordId",
+        "slipCode",
+        "invoiceId",
+        "invoiceNumber",
+        "customerName",
+        "paperFormat",
+        "blindSlip",
+        "totalUnits",
+        "printedByEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ErpProfile": {
+      "title": "ErpProfile",
+      "description": "Owner-isolated ERP partner profile with role tier, plan, region, and wallet balance.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recordId": { "type": "number" },
+        "email": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "tierLevel": { "type": "number" },
+        "pricingPlanId": { "type": "number" },
+        "region": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "walletBalanceInr": { "type": "number" },
+        "referralCode": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "referredBy": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "monthlyTargetInr": { "type": "number" },
+        "monthlyAchievedInr": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUid",
+        "recordId",
+        "email",
+        "fullName",
+        "role",
+        "tierLevel",
+        "pricingPlanId",
+        "region",
+        "walletBalanceInr",
+        "referralCode",
+        "referredBy",
+        "monthlyTargetInr",
+        "monthlyAchievedInr",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ErpConfigOverride": {
+      "title": "ErpConfigOverride",
+      "description": "User-owned overrides for service vertical activation and pricing plan permissions/commissions.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "configType": { "type": "string", "enum": ["service", "plan"] },
+        "targetId": { "type": "number" },
+        "isEnabled": { "type": "boolean" },
+        "commissionRatePct": { "type": "number" },
+        "permissions": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "configType", "targetId", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserWorkspace" },
+      "description": "Per-user ERP workspace preferences, preferred landing module, and game score telemetry."
+    },
+    "/users/{userId}/aiWorkspace/{entryId}": {
+      "schema": { "$ref": "#/entities/AiWorkspaceEntry" },
+      "description": "User-owned saved Gemini AI transcripts, Search/Maps grounding briefs, and media generation logs."
+    },
+    "/users/{userId}/departmentBudgets/{deptId}": {
+      "schema": { "$ref": "#/entities/DepartmentBudgetThreshold" },
+      "description": "User-configured monthly service expense thresholds per ERP department."
+    },
+    "/users/{userId}/workspaceNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/WorkspaceNote" },
+      "description": "User-owned ERP operational notes and follow-up action items synced in real time."
+    },
+    "/users/{userId}/inventoryItems/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "User-owned warehouse SKU inventory records."
+    },
+    "/users/{userId}/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/Invoice" },
+      "description": "User-owned GST invoices and commission splits."
+    },
+    "/users/{userId}/payoutTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/PayoutTransaction" },
+      "description": "User-owned digital wallet top-ups and commission payout settlements."
+    },
+    "/users/{userId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable ERP activity and attribution ledger."
+    },
+    "/users/{userId}/packingSlipDispatches/{slipId}": {
+      "schema": { "$ref": "#/entities/PackingSlipDispatch" },
+      "description": "Immutable warehouse thermal packing slip dispatch log."
+    },
+    "/users/{userId}/erpProfiles/{profileId}": {
+      "schema": { "$ref": "#/entities/ErpProfile" },
+      "description": "Owner-isolated ERP partner profile records."
+    },
+    "/users/{userId}/erpConfigs/{configId}": {
+      "schema": { "$ref": "#/entities/ErpConfigOverride" },
+      "description": "User-owned service toggle and pricing plan permission overrides."
+    }
+  }
+}
